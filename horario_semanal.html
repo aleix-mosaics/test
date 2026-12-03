@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horario semanal esquí</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: práctico y claro, como la señalética de una estación de esquí.
+   IDEA: el panel de pistas de la estación — cada día es una pista con su color de dificultad para el tendón.
+   PICTURE: el propio horario: siete columnas con bloques cuya altura es proporcional a los minutos.
+   COLOUR and TYPE: nieve blanca y azul noche; colores de pista (verde, azul, roja, negra) = carga. Barlow Condensed + Inter.
+   LAYOUT: título corto, leyenda, horario a ancho completo; debajo semáforo y bloques de temporada. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a30);--ink:light-dark(#0f2340,#eef3fa);--soft:light-dark(#5a6b85,#a9b7cc);--line:light-dark(#dfe6ef,#22385a);--card:light-dark(#f4f7fb,#132744);
+--verde:#2a9d5b;--azul:#1f6fd1;--roja:#d62b2b;--negra:light-dark(#111827,#000000);--nieve:light-dark(#e9f1fb,#1a3357)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:32px;font-weight:700;margin-bottom:14px}
+.lead{color:var(--soft);max-width:68ch;margin:10px 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;margin-bottom:8px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sym{width:16px;height:16px;flex:none;display:inline-block}
+.sym.verde{background:var(--verde);border-radius:50%}
+.sym.azul{background:var(--azul)}
+.sym.roja{background:var(--roja)}
+.sym.negra{background:var(--negra);transform:rotate(45deg) scale(.8);outline:2px solid var(--line)}
+.morning{background:var(--nieve);border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0 16px}
+.days{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.days button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.days button:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(165px,1fr));gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.col{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px}
+.head{border-radius:10px;padding:10px 12px;color:#fff}
+.head h3{font-size:26px}
+.head p{margin:2px 0 0;font-size:13px;opacity:.92}
+.verde .head,.head.verde{background:var(--verde)}.azul .head{background:var(--azul)}.roja .head{background:var(--roja)}.negra .head{background:var(--negra)}
+.blk{border:1px solid var(--line);border-left:5px solid var(--c);background:var(--card);border-radius:8px;padding:8px 10px;min-height:calc(var(--m) * 6.5px);font-size:13px;line-height:1.4}
+.blk .t{font-family:"Barlow Condensed",sans-serif;font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap}
+.blk b{display:block;font-size:14px;margin:1px 0 3px}
+.blk ul{margin:0;padding-left:15px}
+.blk li{margin:1px 0}
+.blk .n{color:var(--soft)}
+.opt{border-style:dashed}
+.foot{font-size:13px;color:var(--soft);margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Barlow Condensed",sans-serif;font-size:16px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.nw{white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>Tu semana de gimnasio para esquiar con el tendón a raya</h1>
+<p class="lead">Horario de lunes a domingo con cada bloque en minutos desde que entras al gimnasio. Las cargas son las de los bloques 1–2 (diciembre–enero); la progresión por bloques está abajo. Tempo = bajada-pausa-subida-pausa en segundos (X = explosivo). RIR = repeticiones que te quedan en reserva.</p>
+<div class="legend">
+<span><i class="sym verde"></i>Descanso</span>
+<span><i class="sym azul"></i>Día bajo para el tendón</span>
+<span><i class="sym roja"></i>Día medio</span>
+<span><i class="sym negra"></i>Día alto (pierna pesada, saltos, nieve)</span>
+</div>
+<div class="morning"><b>Cada mañana, al levantarte:</b> sentadilla a una pierna en tabla inclinada (25°). Anota el dolor 0–10. Verde ≤3 → sigue el plan · Ámbar 4–5 → sin saltos y menos series de pierna · Rojo &gt;5 o no vuelve a tu nivel al día siguiente → vuelve a solo isométricos.</div>
+<nav class="days" id="days" aria-label="Ir al día"></nav>
+<div class="week" id="week" tabindex="0" aria-label="Horario semanal"></div>
+<p class="foot">Las alturas de los bloques son proporcionales a su duración. Bordes discontinuos = opcional.</p>
+</div></section>
+
+<section class="band" style="background:var(--nieve)"><div class="wrap grid2">
+<div>
+<h2>Bloques de la temporada</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Semanas</th><th>Bloque</th><th>Martes (sentadilla y hack/prensa)</th><th>Saltos</th></tr></thead>
+<tbody id="phases"></tbody></table></div>
+</div>
+<div>
+<h2>Si la nieve cambia la semana</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Situación</th><th>Ajuste</th></tr></thead>
+<tbody id="adj"></tbody></table></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Niveles de saltos (pliometría del martes)</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Nivel</th><th>Ejercicios</th><th>Contactos</th><th>Para subir</th></tr></thead>
+<tbody id="plio"></tbody></table></div>
+<p class="foot">Programa orientativo basado en evidencia (HSR, programa por etapas de Breda 2021, entrenamiento neuromuscular) y en criterio práctico; no hay ensayos en freeriders. Confirma el diagnóstico con un fisio o traumatólogo antes de empezar.</p>
+</div></section>
+
+<script>
+{
+const D=[
+{d:"Lunes",c:"azul",s:"Tren superior A · fuerza · 65 min",b:[
+[0,12,"Calentamiento","Remo o bici 4 min · band pull-apart 2×15 · flexiones escapulares · rotación torácica · balón medicinal al pecho 2×5"],
+[12,40,"Fuerza superior + tendón",["Press banca 4×6–8 · 2-1-1-0 · 2–3′ · RIR 1–2","Dominadas lastradas 4×5–8 · RIR 1–2","Intercala: extensión de rodilla isométrica a 60°, 5×45 s por pierna, ~70% esfuerzo, dolor ≤3"]],
+[40,52,"Accesorios",["Press landmine 3×8–10 · 90″","Remo con barra 3×8–10 · 90″","Extensión de cadera 45° 3×10–12 · RIR 3"]],
+[52,65,"Core y hombro",["Pallof press 3×10/lado","Suitcase carry 3×30 m/lado","Rotación externa polea 2×12–15"]]]},
+{d:"Martes",c:"negra",s:"Saltos + pierna pesada · 80 min",b:[
+[0,15,"Calentamiento + isométrico","Bici 5 min · dorsiflexión, hip airplane, puente, monster walk · Spanish squat 3–5×30–45 s · pogo 2×10"],
+[15,27,"Pliometría (tu nivel N1–N4)",["3–6 series, 40–100 contactos","Aterrizaje clavado y silencioso; para si empeora"]],
+[27,55,"Fuerza pesada lenta (HSR)",["Sentadilla trasera/frontal 4×10–12 · 3-0-3-0 · 2–3′ · RIR 2–3","Hack squat o prensa 3–4×10–12 · 3-0-3-0 · RIR 2–3"]],
+[55,68,"Unilateral + isquios",["Sentadilla búlgara 3×8/pierna · 2-1-1-0 · 90″","Nordic curl 3×4–6 · bajada 3–5 s · 2′"]],
+[68,80,"Gemelo y aductor",["Talones de pie 3×8–10","Talones sentado 3×12–15","Plancha Copenhagen 2–3×20–30 s/lado"]]]},
+{d:"Miércoles",c:"azul",s:"Tren superior B · hipertrofia · 70 min",b:[
+[0,10,"Calentamiento","Remo o bici · pull-apart · rotación externa con banda"],
+[10,22,"Bloque de prevención",["Equilibrio a una pierna con empujones 3×30 s/pierna","Hip airplane 2×5/lado","Plancha lateral + abducción 2×8","Dead bug con carga 2×8/lado"]],
+[22,42,"Superior principal",["Press inclinado mancuernas 3×8–12 · 3-0-1-0 · 90″","Jalón neutro 3×10–12","Remo pecho apoyado 3×10–12","Fondos o flexiones lastradas 3×8–12"]],
+[42,55,"Hombro, brazos, agarre",["Elevaciones laterales 3×12–20 · RIR 0–1","Face pull 3×15","Bíceps + tríceps 2–3×10–15","Farmer carry o colgado 3×30–45 s"]],
+[55,70,"Opcional",["Bici zona 2, 15–30 min","Si el tendón está en etapa 1–2: isométrico cuádriceps 4×45 s"],1]]},
+{d:"Jueves",c:"roja",s:"Potencia + isometría de esquí · 65 min",b:[
+[0,15,"Calentamiento + isométrico","Igual que el martes"],
+[15,27,"Potencia",["Empuje de trineo 4×15–20 m · 90″","Salto con trap-bar 4×3 · 20–30% 1RM · 2′"]],
+[27,37,"Peso muerto trap-bar","3×4–5 · 2-0-X-0 · 3′ · RIR 3–4, sin perder velocidad"],
+[37,45,"Posición de esquí","Sentadilla isométrica en pared o split a 90–110° · 3×30–45 s · RPE 7"],
+[45,58,"Cadera y unilateral",["Step-up explosivo 3×6/pierna · RIR 3","Peso muerto rumano a una pierna 3×8","Hip thrust 3×8–10 · RIR 2"]],
+[58,65,"Accesorios","Abducción/rotación externa de cadera 2×12–15 · dominadas 2–3 series · face pull 2×15"]]},
+{d:"Viernes",c:"verde",s:"Descanso",b:[
+[0,15,"Recuperar","Movilidad suave · isométrico opcional 4×45 s · prepara el material"]]},
+{d:"Sábado",c:"azul",s:"Opcional · depende de la nieve",b:[
+[0,40,"Si esquías solo el domingo",["Tren superior C 30–40 min: remo, press, jalón, laterales 2–3×10–15 · RIR 2","Pallof + plancha lateral","Isométrico cuádriceps 4×45 s","Sin saltos ni pierna pesada"]],
+[40,55,"Si no hay nieve el finde","Sesión media de pierna como el jueves + bloque de prevención",1],
+[55,62,"Si esquías sáb y dom","Sin gimnasio: isométrico antes de esquiar",1]]},
+{d:"Domingo",c:"negra",s:"Nieve · cuenta como día alto",b:[
+[0,8,"Antes de calzarte las botas","Sentadilla en pared o Spanish squat 4×45 s · sin hielo"],
+[8,40,"Esquí","Saltos y drops solo con la sentadilla de la mañana en verde y nivel N4 superado en el gimnasio"]]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col={verde:"var(--verde)",azul:"var(--azul)",roja:"var(--roja)",negra:"var(--negra)"};
+const week=document.getElementById("week");
+week.innerHTML=D.map((x,i)=>`<div class="col ${x.c}" id="dia-${i}"><div class="head"><h3>${esc(x.d)}</h3><p>${esc(x.s)}</p></div>${x.b.map(([a,z,t,c,o])=>`<div class="blk${o?" opt":""}" style="--m:${z-a};--c:${col[x.c]}"><span class="t">${["Viernes","Sábado","Domingo"].includes(x.d)?"":`min ${a}–${z}`}</span><b>${esc(t)}</b>${Array.isArray(c)?`<ul>${c.map(l=>`<li>${esc(l)}</li>`).join("")}</ul>`:`<span>${esc(c)}</span>`}</div>`).join("")}</div>`).join("");
+document.getElementById("days").innerHTML=D.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.d)}</button>`).join("");
+document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const el=document.getElementById("dia-"+b.dataset.i);week.scrollTo({left:el.offsetLeft-week.offsetLeft,behavior:"smooth"})});
+week.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();week.scrollBy({left:(e.key==="ArrowRight"?1:-1)*200,behavior:"smooth"})}});
+const P=[
+["3–6 dic","Tests","Estima 10RM o RPE; mide salto (CMJ)","—"],
+["1–3 · 7–27 dic","Tolerancia","4×12 → 4×10 · RIR 3 · rango 0–70° → 0–90°","N1 → N2 · 40–60"],
+["4 · 28 dic–3 ene","Descarga Navidad","2×8 al 85–90% · RIR 4","Ninguno"],
+["5–8 · 4–31 ene","Fuerza","4×8 → 4×6 · RIR 2–3","N2 → N3 · 60–80"],
+["9 · 1–7 feb","Descarga","2×6 · RIR 4","Mitad, N2"],
+["10–15 · 8 feb–21 mar","Potencia","3–4×3–5 subida explosiva · contraste opcional (4–7′ y 3 saltos)","N3 → N4 · 80–100"],
+["16 · 22–28 mar","Descarga Semana Santa","2×5 · RIR 4","Ninguno o N1"],
+["17–20 · 29 mar–25 abr","Mantenimiento","2–3×4–6 · sentadilla + búlgara","N3–N4 · 40–60"]];
+document.getElementById("phases").innerHTML=P.map(r=>`<tr>${r.map((c,i)=>`<td${i===0?' class="nw"':""}>${esc(c)}</td>`).join("")}</tr>`).join("");
+const A=[
+["Sentadilla de la mañana en ámbar el lunes","Martes pasa a día medio: sin saltos, una serie menos, RIR 4"],
+["Día de polvo entre semana","Cuenta como día alto: junta martes y jueves en una sesión media el jueves"],
+["Solo esquías el domingo","Sábado de tren superior C, sin pierna"],
+["Finde sin nieve","Sábado con sesión media de pierna"],
+["Viaje de 4–7 días","Semana de descarga: superior corto, isométricos, sin pierna pesada"],
+["Dolor rojo antes de un finde","Isométrico, esquí sin saltos, vuelve a la etapa anterior. Nada de infiltraciones"]];
+document.getElementById("adj").innerHTML=A.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("");
+const L=[
+["N1 · aterrizaje","Snap-down, caída y clavar desde 20–30 cm, pogo bajo","40–60","Recepción silenciosa, rodilla alineada, dolor ≤3 al día siguiente durante 1 semana"],
+["N2 · vertical","Salto a cajón, salto con recepción clavada, saltos 3×10","50–80","Igual que N1"],
+["N3 · lateral y a una pierna","Skater bound clavado, salto lateral a cajón, saltos a una pierna hasta 6×10","60–100","Igual y sin diferencia entre piernas"],
+["N4 · reactivo","Rebotes continuos, saltos laterales 15–30 s, drop jump 30 → 45 cm","80–120","Requisito para saltos y drops grandes en la nieve"]];
+document.getElementById("plio").innerHTML=L.map(r=>`<tr>${r.map((c,i)=>`<td${i===2?' class="nw"':""}>${esc(c)}</td>`).join("")}</tr>`).join("");
+}
+</script>
+</body>
+</html>
